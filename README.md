@@ -8,7 +8,7 @@ In a GitHub Actions workflow, check out your repository and run the action:
 
 ```yaml
 - uses: actions/checkout@v7
-- uses: georglauterbach/linter@v0.6.5
+- uses: georglauterbach/linter@v0.7.0
   env:
     ENABLE_ZIZMOR: false
 ```
@@ -16,7 +16,7 @@ In a GitHub Actions workflow, check out your repository and run the action:
 With a container runtime, mount the directory to check to `/tmp`:
 
 ```console
-docker run --rm --volume ./:/tmp:ro ghcr.io/georglauterbach/linter:0.6.5
+docker run --rm --volume ./:/tmp:ro ghcr.io/georglauterbach/linter:0.7.0
 ```
 
 ## Linters
