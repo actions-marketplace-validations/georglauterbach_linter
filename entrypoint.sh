@@ -1,5 +1,8 @@
 #! /usr/bin/env bash
 
+# Runs all enabled linters in the current directory and
+# exits with a non-zero status if at least one of them fails
+
 set -eE -u -o pipefail
 shopt -s inherit_errexit
 
@@ -65,16 +68,21 @@ function run_linter() {
 
   local -a find_command_arguments find_command_results
   IFS=" " read -r -a find_command_arguments <<< "${find_command}"
-  mapfile -d $'\0' find_command_results < <(find . "${find_command_arguments[@]}" -type f -print0)
-
   log trace "find command = find . ${find_command_arguments[*]} -type f -print0"
+  mapfile -d '' find_command_results < <(find . "${find_command_arguments[@]}" -type f -print0)
+  # `mapfile` does not notice when `find` fails
+  if ! wait "${!}"; then
+    log error 'searching for files failed'
+    return 1
+  fi
+
   log debug "number of files to check = ${#find_command_results[*]}"
   log trace "command per file = ${name}${custom_arguments[*]+ ${custom_arguments[*]}}"
 
   local file success=true
   for file in "${find_command_results[@]}"; do
     ${name} "${custom_arguments[@]}" "${file}" || success=false
-  done < <(find . "${find_command_arguments[@]}" -print0)
+  done
 
   if ${success}; then
     log info 'success = true'
@@ -115,10 +123,17 @@ function parse_environment() {
   readonly CONFIG_FILE_YAMLLINT=${CONFIG_FILE_YAMLLINT-${configuration_file_dir}/yamllint.yaml}
   readonly CONFIG_FILE_ZIZMOR=${CONFIG_FILE_ZIZMOR-${configuration_file_dir}/zizmor.yaml}
 
+  # The same directories that the configuration files of `editorconfig-checker` and `yamllint` ignore
+  local ignore='-type d ( -name .cache -or -name .nx -or -name .pnpm -or -name .pnpm-store'
+  ignore+=' -or -name .pytest_cache -or -name .ruff_cache -or -name .tox -or -name .venv'
+  ignore+=' -or -name build -or -name dist -or -name node_modules -or -name out'
+  ignore+=' -or -name site -or -name target -or -name tmp -or -name vendor ) -prune'
+  readonly ignore
+
   readonly FIND_COMMAND_ACTIONLINT=${FIND_COMMAND_ACTIONLINT-}
   readonly FIND_COMMAND_EDITORCONFIG_CHECKER=${FIND_COMMAND_EDITORCONFIG_CHECKER-}
-  readonly FIND_COMMAND_HADOLINT=${FIND_COMMAND_HADOLINT-'( -name Dockerfile -or -name Containerfile )'}
-  readonly FIND_COMMAND_SHELLCHECK=${FIND_COMMAND_SHELLCHECK-'-name *.sh'}
+  readonly FIND_COMMAND_HADOLINT=${FIND_COMMAND_HADOLINT-"( ${ignore} -or -name Dockerfile -or -name Containerfile )"}
+  readonly FIND_COMMAND_SHELLCHECK=${FIND_COMMAND_SHELLCHECK-"( ${ignore} -or -name *.sh )"}
   readonly FIND_COMMAND_YAMLLINT=${FIND_COMMAND_YAMLLINT-}
   readonly FIND_COMMAND_ZIZMOR=${FIND_COMMAND_ZIZMOR-}
 
@@ -128,7 +143,7 @@ function parse_environment() {
 }
 
 function main() {
-  log info "starting georglauterbach/linter@${VCS_VERSION:?} (${VSC_REVISION:?})"
+  log info "starting georglauterbach/linter@${VCS_VERSION:?} (${VCS_REVISION:?})"
   parse_environment
 
   local success=true
@@ -144,7 +159,8 @@ function main() {
     log info 'success = true'
     libbash::utils::exit_success
   else
-    libbash::utils::exit_failure 1 'success = false'
+    log error 'success = false'
+    libbash::utils::exit_failure 1
   fi
 }
 
