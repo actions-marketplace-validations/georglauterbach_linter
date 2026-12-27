@@ -9,7 +9,7 @@ All notable changes to this project will be documented in this file. The format 
 > Changes and additions listed here have not been released yet.
 
 - **Updated**
-  - Copier project template: 0.5.1 -> 0.5.2
+  - Copier project template: 0.5.1 -> 0.5.3
 
 ## [v0.7.0](https://github.com/georglauterbach/linter/releases/tag/v0.7.0)
 
