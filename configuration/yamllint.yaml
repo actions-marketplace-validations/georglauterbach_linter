@@ -6,8 +6,25 @@ yaml-files:
   - '*.yml'
 
 ignore:
-  - pnpm-lock.yaml
+  - .cache/
+  - .nx/
+  - .pnpm/
+  - .pnpm-store/
+  - .pytest_cache/
+  - .ruff_cache/
+  - .tox/
+  - .venv/
+  - build/
+  - dist/
+  - node_modules/
+  - out/
+  - site/
+  - target/
+  - tmp/
+  - vendor/
+
   - .copier-answers.yml
+  - pnpm-lock.yaml
 
 rules:
   braces:
@@ -63,7 +80,7 @@ rules:
     forbid-explicit-octal: false
 
   quoted-strings:
-    quote-type: any # TODO change to 'consistent' when upgrading to version >=1.38.0
+    quote-type: consistent
     required: only-when-needed
     allow-quoted-quotes: false
     check-keys: false

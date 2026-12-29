@@ -9,9 +9,7 @@ updates:
     schedule:
       interval: monthly
     assignees: [ georglauterbach ]
-    labels:
-      - kind::update
-      - area::ci
+    labels: [ area::ci ]
 
   - package-ecosystem: docker
     directory: /
@@ -20,6 +18,4 @@ updates:
     schedule:
       interval: weekly
     assignees: [ georglauterbach ]
-    labels:
-      - kind::update
-      - area::code
+    labels: [ area::code ]
